@@ -34,5 +34,10 @@ return [
             'channel' => env('SLACK_BOT_USER_DEFAULT_CHANNEL'),
         ],
     ],
+    'monitor_sync' => [
+        'remote_url' => env('MONITOR_REMOTE_URL'),
+        'token' => env('MONITOR_SYNC_TOKEN'),
+    ],
+
 
 ];
