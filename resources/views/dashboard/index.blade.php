@@ -33,12 +33,14 @@
         };
 
         $periods = [
+            '2h' => '2 Jam',
             '24h' => '24 Jam',
             '7d' => '7 Hari',
             '30d' => '30 Hari',
             '90d' => '90 Hari',
             '1y' => '1 Tahun',
         ];
+
     @endphp
 
     <div class="space-y-6">
@@ -178,12 +180,12 @@
                 <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
                     @foreach ($report['sites'] as $site)
                         <article x-data="{
-                                                    bars: @js($site['bars']),
-                                                    hoveredIndex: null,
-                                                    get activeBar() {
-                                                        return this.hoveredIndex !== null ? this.bars[this.hoveredIndex] : null;
-                                                    }
-                                                }"
+                                                                bars: @js($site['bars']),
+                                                                hoveredIndex: null,
+                                                                get activeBar() {
+                                                                    return this.hoveredIndex !== null ? this.bars[this.hoveredIndex] : null;
+                                                                }
+                                                            }"
                             class="rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-4 transition-colors hover:border-zinc-300 dark:hover:border-zinc-700">
 
                             {{-- Header Kartu --}}
@@ -271,13 +273,13 @@
                                     <div class="flex w-full items-center justify-between gap-2 font-mono tabular-nums">
                                         <span class="truncate text-zinc-700 dark:text-zinc-200" x-text="activeBar.label"></span>
                                         <span class="shrink-0" :class="{
-                                                                      'text-emerald-600 dark:text-emerald-400': activeBar.status === 'up',
-                                                                      'text-amber-600 dark:text-amber-400': activeBar.status === 'degraded',
-                                                                      'text-red-600 dark:text-red-400': activeBar.status === 'down',
-                                                                      'text-zinc-400': activeBar.status === 'empty'
-                                                                  }" x-text="activeBar.total > 0
-                                                                      ? `${activeBar.uptime.toFixed(2)}% (${activeBar.up}/${activeBar.total} cek${activeBar.down > 0 ? ', ~' + activeBar.downtime_minutes + 'm down' : ''})`
-                                                                      : 'Belum ada data'">
+                                                                                  'text-emerald-600 dark:text-emerald-400': activeBar.status === 'up',
+                                                                                  'text-amber-600 dark:text-amber-400': activeBar.status === 'degraded',
+                                                                                  'text-red-600 dark:text-red-400': activeBar.status === 'down',
+                                                                                  'text-zinc-400': activeBar.status === 'empty'
+                                                                              }" x-text="activeBar.total > 0
+                                                                                  ? `${activeBar.uptime.toFixed(2)}% (${activeBar.up}/${activeBar.total} cek${activeBar.down > 0 ? ', ~' + activeBar.downtime_minutes + 'm down' : ''})`
+                                                                                  : 'Belum ada data'">
                                         </span>
                                     </div>
                                 </template>

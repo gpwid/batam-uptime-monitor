@@ -213,7 +213,35 @@ class UptimeReportService
             ];
         }
 
-        $period = in_array($period, ['24h', '7d', '30d', '90d', '1y'], true) ? $period : '24h';
+        $period = in_array($period, ['2h', '24h', '7d', '30d', '90d', '1y'], true) ? $period : '24h';
+
+        if ($period === '2h') {
+            $blockMinute = intdiv($now->minute, 5) * 5;
+            $endSlot = $now->copy()->setTime($now->hour, $blockMinute, 0);
+            $start = $endSlot->copy()->subMinutes(23 * 5);
+            $end = $endSlot->copy()->addMinutes(5)->subSecond();
+            $slots = [];
+
+            for ($i = 0; $i < 24; $i++) {
+                $cursor = $start->copy()->addMinutes($i * 5);
+                $slots[] = [
+                    'key' => $cursor->format('Y-m-d H:i'),
+                    'label' => $cursor->format('d M, H:i') . ' WIB',
+                ];
+            }
+
+            return [
+                'period' => '2h',
+                'month' => null,
+                'bucket_mode' => 'five_minutely',
+                'start' => $start,
+                'end' => $end,
+                'label' => '2 Jam Terakhir (Per 5 Menit)',
+                'start_label' => '2 jam lalu',
+                'end_label' => 'Sekarang',
+                'slots' => $slots,
+            ];
+        }
 
         if ($period === '24h') {
             $start = $now->copy()->subHours(23)->startOfHour();
@@ -295,7 +323,8 @@ class UptimeReportService
             ];
         }
 
-        $days = $period === '90d' ? 90 : 30;
+        $normalizedPeriod = $period === '90d' ? '90d' : '30d';
+        $days = $normalizedPeriod === '90d' ? 90 : 30;
         $start = $now->copy()->subDays($days - 1)->startOfDay();
         $end = $now->copy()->endOfDay();
         $slots = [];
@@ -309,7 +338,7 @@ class UptimeReportService
         }
 
         return [
-            'period' => $period,
+            'period' => $normalizedPeriod,
             'month' => null,
             'bucket_mode' => 'daily',
             'start' => $start,
@@ -321,6 +350,7 @@ class UptimeReportService
         ];
     }
 
+
     private function queryBuckets(array $websiteIds, array $window): array
     {
         if (empty($websiteIds)) {
@@ -328,10 +358,12 @@ class UptimeReportService
         }
 
         $sqlFormat = match ($window['bucket_mode']) {
+            'five_minutely' => '%Y-%m-%d %H:%M',
             'hourly', 'six_hourly' => '%Y-%m-%d %H',
             'monthly' => '%Y-%m',
             default => '%Y-%m-%d',
         };
+
 
         $rows = DB::table('check_logs')
             ->selectRaw("
@@ -359,7 +391,13 @@ class UptimeReportService
                 [$date, $hour] = explode(' ', $row->bucket);
                 $block = intdiv((int) $hour, 6) * 6;
                 $key = sprintf('%s %02d', $date, $block);
+            } elseif ($window['bucket_mode'] === 'five_minutely') {
+                [$date, $time] = explode(' ', $row->bucket);
+                [$hour, $minute] = explode(':', $time);
+                $block = intdiv((int) $minute, 5) * 5;
+                $key = sprintf('%s %s:%02d', $date, $hour, $block);
             }
+
 
             if (!isset($grouped[$row->website_id][$key])) {
                 $grouped[$row->website_id][$key] = [
