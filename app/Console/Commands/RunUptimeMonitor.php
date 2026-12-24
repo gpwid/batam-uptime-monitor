@@ -154,7 +154,7 @@ class RunUptimeMonitor extends Command
                     if ($matched) {
                         $isUp = true;
                     } else {
-                        $errorMessage = "Keyword tidak ditemukan: {$website->keyword}";
+                        $errorMessage = Str::limit("Keyword tidak ditemukan: {$website->keyword}", 250);
                     }
                 } else {
                     $isUp = true;

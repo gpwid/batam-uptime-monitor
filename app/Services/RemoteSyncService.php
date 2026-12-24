@@ -32,12 +32,14 @@ class RemoteSyncService
                 ]);
 
             if (!$response->successful()) {
+                Cache::put('monitor_remote_synced', false, now()->addSeconds(15));
                 return;
             }
 
             $payload = $response->json();
 
             if (!is_array($payload)) {
+                Cache::put('monitor_remote_synced', false, now()->addSeconds(15));
                 return;
             }
 
@@ -83,6 +85,7 @@ class RemoteSyncService
 
             Cache::put('monitor_remote_synced', true, now()->addSeconds(60));
         } catch (\Throwable $e) {
+            Cache::put('monitor_remote_synced', false, now()->addSeconds(15));
             report($e);
         }
     }

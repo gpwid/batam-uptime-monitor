@@ -188,7 +188,7 @@ class UptimeReportService
     {
         $now = now();
 
-        if ($month && preg_match('/^\d{4}-\d{2}$/', $month)) {
+        if ($month && preg_match('/^\d{4}-(0[1-9]|1[0-2])$/', $month)) {
             $start = Carbon::createFromFormat('!Y-m', $month)->startOfMonth();
             $end = $start->copy()->endOfMonth();
             $slots = [];

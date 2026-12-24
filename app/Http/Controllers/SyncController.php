@@ -9,6 +9,8 @@ use Illuminate\Support\Facades\DB;
 
 class SyncController extends Controller
 {
+    private const MAX_LOGS = 5000;
+
     public function export(Request $request): JsonResponse
     {
         $expectedToken = (string) config('services.monitor_sync.token');
@@ -24,7 +26,7 @@ class SyncController extends Controller
             ->select(['name', 'url', 'keyword', 'weight', 'verify_ssl', 'is_active'])
             ->get();
 
-        $logsQuery = DB::table('check_logs')
+        $baseQuery = DB::table('check_logs')
             ->join('websites', 'websites.id', '=', 'check_logs.website_id')
             ->select([
                 'websites.url as website_url',
@@ -35,15 +37,32 @@ class SyncController extends Controller
                 'check_logs.checked_at',
             ])
             ->orderBy('check_logs.checked_at')
-            ->limit(5000);
+            ->orderBy('check_logs.id');
 
         if (is_string($after) && $after !== '') {
-            $logsQuery->where('check_logs.checked_at', '>', $after);
+            $baseQuery->where('check_logs.checked_at', '>', $after);
+        }
+
+        $logs = (clone $baseQuery)->limit(self::MAX_LOGS)->get();
+
+        // Keep each timestamp cycle whole so the next `checked_at > after` sync cannot skip rows.
+        if ($logs->count() === self::MAX_LOGS) {
+            $boundary = $logs->last()->checked_at;
+
+            if ($logs->first()->checked_at === $boundary) {
+                $logs = (clone $baseQuery)
+                    ->where('check_logs.checked_at', '=', $boundary)
+                    ->get();
+            } else {
+                $logs = $logs
+                    ->filter(fn (object $row) => $row->checked_at !== $boundary)
+                    ->values();
+            }
         }
 
         return response()->json([
             'websites' => $websites,
-            'logs' => $logsQuery->get(),
+            'logs' => $logs,
         ]);
     }
 }

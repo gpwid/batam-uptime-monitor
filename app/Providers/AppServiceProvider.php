@@ -23,7 +23,7 @@ class AppServiceProvider extends ServiceProvider
         try {
             if (DB::connection()->getDriverName() === "sqlite") {
                 DB::statement("PRAGMA journal_mode=WAL");
-                DB::statement("PRAGMA synchronous:normal");
+                DB::statement("PRAGMA synchronous=NORMAL");
                 DB::statement("PRAGMA busy_timeout=5000");
             }
         } catch (\Throwable) {

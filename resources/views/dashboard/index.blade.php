@@ -9,25 +9,25 @@
             'operational' => [
                 'title' => 'Semua Sistem Operasional',
                 'dot' => 'bg-emerald-500',
-                'border' => 'border-l-emerald-500',
+                'border' => 'border-l-emerald-500 dark:border-l-emerald-500',
                 'badge' => 'text-emerald-700 dark:text-emerald-400',
             ],
             'partial' => [
                 'title' => 'Sebagian Layanan Mengalami Gangguan',
                 'dot' => 'bg-amber-500',
-                'border' => 'border-l-amber-500',
+                'border' => 'border-l-amber-500 dark:border-l-amber-500',
                 'badge' => 'text-amber-700 dark:text-amber-400',
             ],
             'major' => [
                 'title' => 'Gangguan Sistem Mayor',
                 'dot' => 'bg-red-500',
-                'border' => 'border-l-red-500',
+                'border' => 'border-l-red-500 dark:border-l-red-500',
                 'badge' => 'text-red-700 dark:text-red-400',
             ],
             default => [
                 'title' => 'Menunggu Data Pengecekan',
                 'dot' => 'bg-zinc-400',
-                'border' => 'border-l-zinc-400',
+                'border' => 'border-l-zinc-400 dark:border-l-zinc-500',
                 'badge' => 'text-zinc-600 dark:text-zinc-400',
             ],
         };

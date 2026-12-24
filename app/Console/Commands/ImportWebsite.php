@@ -55,6 +55,11 @@ class ImportWebsite extends Command
             $website->wasRecentlyCreated ? $created++ : $updated++;
         }
 
+        if (empty($importedUrls)) {
+            $this->error('Tidak ada data website valid yang dapat diimpor. Proses dibatalkan agar situs aktif tidak ikut nonaktif.');
+            return self::FAILURE;
+        }
+
         $deactivated = Website::whereNotIn('url', $importedUrls)
             ->where('is_active', true)
             ->update(['is_active' => false]);
